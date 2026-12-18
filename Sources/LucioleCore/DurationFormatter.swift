@@ -8,11 +8,11 @@ public enum DurationFormatter {
         let minutes = totalMinutes % 60
 
         if hours > 0 && minutes > 0 {
-            return String(format: "%d h %02d", hours, minutes)
+            return String(format: "%dh %02dm", hours, minutes)
         } else if hours > 0 {
-            return "\(hours) h"
+            return "\(hours)h"
         } else {
-            return "\(minutes) min"
+            return "\(minutes)m"
         }
     }
 }

@@ -8,9 +8,9 @@ Zero polling timers. Zero Electron/SwiftUI overhead. Pure Swift + AppKit + IOKit
 
 | Mode | Lid closed on AC | Lid closed on Battery | Power modes |
 |---|---|---|---|
-| **Secteur actif** *(default)* | Stays awake (display off, Wi-Fi & background tasks uninterrupted) | Normal sleep *(forces immediate sleep if unplugged while already closed)* | Untouched (preserves High Power on AC) |
-| **Bag Mode** | Hands off seamlessly to *Secteur actif* when plugged back in | Stays awake in **Low Power Mode** with active safety guardrails | Temporarily sets battery to Low Power (`powermode 1`), restores original value on exit |
-| **Veille totale** | Normal sleep | Normal sleep | Untouched |
+| **AC Awake** *(default)* | Stays awake (display off, Wi-Fi & background tasks uninterrupted) | Normal sleep *(forces immediate sleep if unplugged while already closed)* | Untouched (preserves High Power on AC) |
+| **Bag Mode** | Hands off seamlessly to *AC Awake* when plugged back in | Stays awake in **Low Power Mode** with active safety guardrails | Temporarily sets battery to Low Power (`powermode 1`), restores original value on exit |
+| **Always Sleep** | Normal sleep | Normal sleep | Untouched |
 
 ## Safety Guardrails
 
@@ -18,9 +18,9 @@ Zero polling timers. Zero Electron/SwiftUI overhead. Pure Swift + AppKit + IOKit
 - **Thermal protection:** Monitors native macOS `ProcessInfo.ThermalState` with zero polling:
   - `.serious` sustained for 30s → exits Bag Mode + forces sleep if lid closed.
   - `.critical` → immediate (0s) cutoff + sleep.
-- **Anti-forget duration:** Choose `1 h`, `2 h`, `4 h`, or `Sans limite` (single one-shot deadline timer, zero periodic ticks).
-- **Auto-exit on AC reconnect:** If armed on AC before leaving, waits until battery power is actually seen, then seamlessly switches back to *Secteur actif* once plugged in again without interrupting running work.
-- **Unplug while closed:** Instantly re-enables sleep and invokes `pmset sleepnow` if unplugged while already closed in *Secteur actif*.
+- **Anti-forget duration:** Choose `1 Hour`, `2 Hours`, `4 Hours`, or `No Limit` (single one-shot deadline timer, zero periodic ticks).
+- **Auto-exit on AC reconnect:** If armed on AC before leaving, waits until battery power is actually seen, then seamlessly switches back to *AC Awake* once plugged in again without interrupting running work.
+- **Unplug while closed:** Instantly re-enables sleep and invokes `pmset sleepnow` if unplugged while already closed in *AC Awake*.
 - **Optional auto-lock on lid close:** Locks the macOS session (`SACLockScreenImmediate`) whenever closing the lid without sleeping (skipped when an external display is connected; toggleable in 1 click from the menu).
 - **Crash & quit safety:** Restores normal sleep (`SleepDisabled = 0`) and original battery power mode synchronously on quit/`SIGTERM`/`SIGINT`/power-off, and recovers any persisted state on next launch.
 

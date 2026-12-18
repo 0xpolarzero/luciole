@@ -313,10 +313,10 @@ final class GuardrailEngineTests: XCTestCase {
     }
 
     func testDurationFormatter() {
-        XCTAssertEqual(DurationFormatter.formatRemaining(7200), "2 h")
-        XCTAssertEqual(DurationFormatter.formatRemaining(6120), "1 h 42")
-        XCTAssertEqual(DurationFormatter.formatRemaining(900), "15 min")
-        XCTAssertEqual(DurationFormatter.formatRemaining(12), "1 min")
+        XCTAssertEqual(DurationFormatter.formatRemaining(7200), "2h")
+        XCTAssertEqual(DurationFormatter.formatRemaining(6120), "1h 42m")
+        XCTAssertEqual(DurationFormatter.formatRemaining(900), "15m")
+        XCTAssertEqual(DurationFormatter.formatRemaining(12), "1m")
     }
 
     func testSelectAlwaysSleepForcesSleepWhenLidClosedWithoutExternalDisplay() {

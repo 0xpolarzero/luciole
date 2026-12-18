@@ -94,22 +94,22 @@ final class StatusHeaderView: NSView {
         if !isHelperReady {
             dotColor = .systemOrange
             showHalo = true
-            title = "Autorisation requise"
-            subtitle = "Clique ci-dessous pour activer le contrôle veille"
+            title = "Authorization Required"
+            subtitle = "Click below to allow sleep control"
         } else {
             switch mode {
             case .acAwake:
                 if snapshot.powerSource == .ac {
                     dotColor = .systemGreen
                     showHalo = true
-                    title = "Éveillé sur secteur"
-                    let lockPart = preferences.lockOnLidClose ? "Verrouillage auto" : "Sans verrouillage"
-                    subtitle = "Capot fermé : éveillé · \(lockPart)"
+                    title = "Awake on Power"
+                    let lockPart = preferences.lockOnLidClose ? "Auto-lock" : "No lock"
+                    subtitle = "Closed lid: awake · \(lockPart)"
                 } else {
                     dotColor = .tertiaryLabelColor
                     showHalo = false
-                    title = "Veille sur batterie"
-                    subtitle = "Capot fermé : dort · \(snapshot.thermalLevel.frenchLabel)"
+                    title = "Sleep on Battery"
+                    subtitle = "Closed lid: sleeps · \(snapshot.thermalLevel.displayLabel)"
                 }
 
             case .bagMode(let session):
@@ -118,20 +118,20 @@ final class StatusHeaderView: NSView {
                 if let remaining = session.remainingSeconds(at: now) {
                     title = "Bag Mode · \(DurationFormatter.formatRemaining(remaining))"
                 } else {
-                    title = "Bag Mode · Illimité"
+                    title = "Bag Mode · No Limit"
                 }
 
                 if snapshot.powerSource == .ac && !session.hasSeenBattery {
-                    subtitle = "Armé · Débranche le câble pour partir"
+                    subtitle = "Armed · Unplug power cable to head out"
                 } else {
-                    subtitle = "Éco · Coupe ≤ \(preferences.bagBatteryFloorPercent) % · \(snapshot.thermalLevel.frenchLabel)"
+                    subtitle = "Low Power · Cutoff ≤ \(preferences.bagBatteryFloorPercent)% · \(snapshot.thermalLevel.displayLabel)"
                 }
 
             case .alwaysSleep:
                 dotColor = .systemIndigo
                 showHalo = false
-                title = "Veille totale"
-                subtitle = "Capot fermé : dort même branché"
+                title = "Always Sleep"
+                subtitle = "Closed lid: sleeps even on power"
             }
         }
 
@@ -141,7 +141,7 @@ final class StatusHeaderView: NSView {
         subtitleLabel.stringValue = subtitle
 
         let bolt = (snapshot.powerSource == .ac) ? "⚡ " : ""
-        batteryLabel.stringValue = "\(bolt)\(snapshot.batteryPercent) %"
+        batteryLabel.stringValue = "\(bolt)\(snapshot.batteryPercent)%"
         if snapshot.powerSource == .battery && snapshot.batteryPercent <= preferences.bagBatteryFloorPercent {
             batteryLabel.textColor = .systemRed
         } else if snapshot.powerSource == .battery && snapshot.batteryPercent <= preferences.bagBatteryFloorPercent + 10 {

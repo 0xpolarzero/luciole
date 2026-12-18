@@ -17,10 +17,10 @@ public enum BagModeDuration: Equatable, Hashable, Sendable, CaseIterable {
 
     public var menuTitle: String {
         switch self {
-        case .oneHour: return "1 heure"
-        case .twoHours: return "2 heures"
-        case .fourHours: return "4 heures"
-        case .unlimited: return "Sans limite"
+        case .oneHour: return "1 Hour"
+        case .twoHours: return "2 Hours"
+        case .fourHours: return "4 Hours"
+        case .unlimited: return "No Limit"
         }
     }
 }

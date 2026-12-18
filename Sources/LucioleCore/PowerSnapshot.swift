@@ -15,12 +15,12 @@ public enum ThermalLevel: Int, Equatable, Comparable, Sendable {
         lhs.rawValue < rhs.rawValue
     }
 
-    public var frenchLabel: String {
+    public var displayLabel: String {
         switch self {
-        case .nominal: return "Thermique OK"
-        case .fair: return "Tiède"
-        case .serious: return "Chaud"
-        case .critical: return "Surchauffe"
+        case .nominal: return "Thermal OK"
+        case .fair: return "Warm"
+        case .serious: return "Hot"
+        case .critical: return "Overheating"
         }
     }
 }

@@ -10,6 +10,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var hasShutDown = false
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        // Support one-shot login item registration when launched with --enable-login-item.
+        if CommandLine.arguments.contains("--enable-login-item") {
+            _ = LaunchAtLogin.setEnabled(true)
+        }
+
         // Prevent duplicate running instances of Luciole.
         if let bundleID = Bundle.main.bundleIdentifier {
             let running = NSRunningApplication.runningApplications(withBundleIdentifier: bundleID)

@@ -60,7 +60,7 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         if !coordinator.isHelperReady {
             menu.addItem(.separator())
             let setupItem = makeActionItem(
-                title: "Autoriser le contrôle veille…",
+                title: "Authorize Sleep Control…",
                 symbol: "key.fill",
                 action: #selector(handleInstallHelper)
             )
@@ -72,12 +72,12 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
 
         // 2. Modes
         let acAwakeItem = makeActionItem(
-            title: "Secteur actif",
+            title: "AC Awake",
             symbol: "powerplug.fill",
             action: #selector(handleSelectACAwake),
             checked: coordinator.mode == .acAwake
         )
-        acAwakeItem.toolTip = "Reste éveillé capot fermé sur secteur · Dort sur batterie"
+        acAwakeItem.toolTip = "Stay awake with lid closed on power · Sleep normally on battery"
         menu.addItem(acAwakeItem)
 
         // Bag Mode submenu
@@ -95,28 +95,28 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         menu.addItem(bagItem)
 
         let sleepItem = makeActionItem(
-            title: "Veille totale",
+            title: "Always Sleep",
             symbol: "moon.fill",
             action: #selector(handleSelectAlwaysSleep),
             checked: coordinator.mode == .alwaysSleep
         )
-        sleepItem.toolTip = "Dort toujours capot fermé, même branché"
+        sleepItem.toolTip = "Always sleep when the lid closes, even when plugged in"
         menu.addItem(sleepItem)
 
-        // 3. Security & Guardrails
+        // 3. Safety & Guardrails
         menu.addItem(.separator())
-        menu.addItem(.sectionHeader(title: "Sécurité"))
+        menu.addItem(.sectionHeader(title: "Safety"))
 
         let lockItem = makeActionItem(
-            title: "Verrouiller à la fermeture",
+            title: "Lock on Lid Close",
             symbol: coordinator.preferences.lockOnLidClose ? "lock.fill" : "lock.open",
             action: #selector(handleToggleLockOnLidClose),
             checked: coordinator.preferences.lockOnLidClose
         )
-        lockItem.toolTip = "Verrouille la session macOS quand tu fermes le capot sans mise en veille"
+        lockItem.toolTip = "Lock your macOS session when closing the lid without sleeping"
         menu.addItem(lockItem)
 
-        let guardrailsItem = NSMenuItem(title: "Garde-fous Bag Mode", action: nil, keyEquivalent: "")
+        let guardrailsItem = NSMenuItem(title: "Bag Mode Guardrails", action: nil, keyEquivalent: "")
         guardrailsItem.image = symbolImage("shield.lefthalf.filled")
         guardrailsItem.submenu = buildGuardrailsSubmenu()
         menu.addItem(guardrailsItem)
@@ -125,7 +125,7 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         menu.addItem(.separator())
 
         let batterySettings = makeActionItem(
-            title: "Réglages Batterie…",
+            title: "Battery Settings…",
             symbol: "battery.75percent",
             action: #selector(handleOpenBatterySettings)
         )
@@ -133,7 +133,7 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
 
         if LaunchAtLogin.isSupported {
             let loginItem = makeActionItem(
-                title: "Lancer au démarrage",
+                title: "Launch at Login",
                 symbol: "sunrise.fill",
                 action: #selector(handleToggleLaunchAtLogin),
                 checked: LaunchAtLogin.isEnabled
@@ -144,7 +144,7 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         menu.addItem(.separator())
 
         let quitItem = NSMenuItem(
-            title: "Quitter Luciole",
+            title: "Quit Luciole",
             action: #selector(handleQuit),
             keyEquivalent: "q"
         )
@@ -159,22 +159,22 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         if case .bagMode(let session) = coordinator.mode {
             if session.expiresAt != nil {
                 let extend = makeActionItem(
-                    title: "Prolonger (+1 heure)",
+                    title: "Extend (+1 Hour)",
                     symbol: "plus.circle",
                     action: #selector(handleExtendBagMode)
                 )
                 sub.addItem(extend)
             }
             let stop = makeActionItem(
-                title: "Arrêter Bag Mode",
+                title: "Stop Bag Mode",
                 symbol: "stop.circle",
                 action: #selector(handleSelectACAwake)
             )
             sub.addItem(stop)
             sub.addItem(.separator())
-            sub.addItem(.sectionHeader(title: "Changer la durée"))
+            sub.addItem(.sectionHeader(title: "Change Duration"))
         } else {
-            sub.addItem(.sectionHeader(title: "Durée (Éco + garde-fous)"))
+            sub.addItem(.sectionHeader(title: "Duration (Low Power + Guardrails)"))
         }
 
         for duration in BagModeDuration.allCases {
@@ -199,10 +199,10 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         let sub = NSMenu()
         sub.autoenablesItems = false
 
-        sub.addItem(.sectionHeader(title: "Batterie minimum"))
+        sub.addItem(.sectionHeader(title: "Minimum Battery"))
         for floor in LuciolePreferences.allowedBatteryFloors {
             let item = NSMenuItem(
-                title: "Couper à \(floor) %",
+                title: "Cut off at \(floor)%",
                 action: #selector(handleSelectBatteryFloor(_:)),
                 keyEquivalent: ""
             )
@@ -216,7 +216,7 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         sub.addItem(.sectionHeader(title: "Protections"))
 
         let autoExitItem = makeActionItem(
-            title: "Quitter Bag Mode au rebranchement",
+            title: "Exit Bag Mode on Power Reconnect",
             symbol: "cable.connector",
             action: #selector(handleToggleAutoExitOnAC),
             checked: coordinator.preferences.bagAutoExitOnAC
@@ -224,7 +224,7 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         sub.addItem(autoExitItem)
 
         let thermalInfo = NSMenuItem(
-            title: "Protection chaleur : Active (30 s / 0 s)",
+            title: "Thermal Protection: Active (30s / 0s)",
             action: nil,
             keyEquivalent: ""
         )
@@ -282,8 +282,8 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
             .appendingPathComponent("luciole-power-helper").path ?? ""
         guard FileManager.default.fileExists(atPath: bundledHelper) else {
             let alert = NSAlert()
-            alert.messageText = "Script d’installation introuvable"
-            alert.informativeText = "Lance `Scripts/install.sh` depuis le dépôt Luciole pour autoriser le contrôle de veille."
+            alert.messageText = "Install Helper Missing"
+            alert.informativeText = "Run Scripts/install.sh from the Luciole repository to authorize sleep control."
             alert.runModal()
             return
         }
@@ -337,12 +337,12 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         switch coordinator.mode {
         case .acAwake:
             return coordinator.snapshot.powerSource == .ac
-                ? "Luciole · Éveillé sur secteur"
-                : "Luciole · Veille normale sur batterie"
+                ? "Luciole · Awake on Power"
+                : "Luciole · Sleep on Battery"
         case .bagMode:
-            return "Luciole · Bag Mode actif"
+            return "Luciole · Bag Mode Active"
         case .alwaysSleep:
-            return "Luciole · Veille totale"
+            return "Luciole · Always Sleep"
         }
     }
 }

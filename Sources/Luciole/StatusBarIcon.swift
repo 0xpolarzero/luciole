@@ -52,7 +52,7 @@ enum StatusBarIcon {
             return renderLuciole(lit: true, amberAccent: true)
         case .alwaysSleep:
             let config = NSImage.SymbolConfiguration(pointSize: 13.5, weight: .medium)
-            if let sym = NSImage(systemSymbolName: "moon.fill", accessibilityDescription: "Veille totale")?
+            if let sym = NSImage(systemSymbolName: "moon.fill", accessibilityDescription: "Always Sleep")?
                 .withSymbolConfiguration(config) {
                 sym.isTemplate = true
                 return sym
@@ -61,7 +61,7 @@ enum StatusBarIcon {
         case .needsSetup:
             let config = NSImage.SymbolConfiguration(pointSize: 13.5, weight: .semibold)
                 .applying(.init(paletteColors: [NSColor.systemOrange]))
-            if let sym = NSImage(systemSymbolName: "exclamationmark.triangle.fill", accessibilityDescription: "Configuration requise")?
+            if let sym = NSImage(systemSymbolName: "exclamationmark.triangle.fill", accessibilityDescription: "Setup Required")?
                 .withSymbolConfiguration(config) {
                 sym.isTemplate = false
                 return sym

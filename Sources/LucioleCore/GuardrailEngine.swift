@@ -15,18 +15,18 @@ public enum ActivationRejection: Error, Equatable, Sendable {
     public var notificationTitle: String {
         switch self {
         case .lowBattery:
-            return "Bag Mode indisponible"
+            return "Bag Mode Unavailable"
         case .thermalTooHigh:
-            return "Bag Mode bloqué par sécurité"
+            return "Bag Mode Blocked"
         }
     }
 
     public var notificationBody: String {
         switch self {
         case .lowBattery(let percent, let floor):
-            return "Batterie trop faible (\(percent) %). Recharge au-dessus de \(floor) % pour activer le Bag Mode."
+            return "Battery is at \(percent)%. Charge above \(floor)% to enable Bag Mode."
         case .thermalTooHigh:
-            return "La température du Mac est trop élevée. Attends qu’il refroidisse avant d’activer le Bag Mode."
+            return "Mac temperature is too high. Let it cool down before enabling Bag Mode."
         }
     }
 }
@@ -73,7 +73,7 @@ public enum GuardrailEngine {
         return TransitionResult(mode: .acAwake, actions: actions)
     }
 
-    /// Switches to Secteur actif (stays awake on AC, normal sleep on battery).
+    /// Switches to AC Awake (stays awake on AC, normal sleep on battery).
     public static func selectACAwake(
         currentMode: LucioleMode,
         snapshot: PowerSnapshot
@@ -94,7 +94,7 @@ public enum GuardrailEngine {
         return TransitionResult(mode: .acAwake, actions: actions)
     }
 
-    /// Switches to Veille totale (normal sleep on both AC and battery).
+    /// Switches to Always Sleep (normal sleep on both AC and battery).
     public static func selectAlwaysSleep(
         currentMode: LucioleMode,
         snapshot: PowerSnapshot
@@ -360,20 +360,20 @@ public enum GuardrailEngine {
         let (title, body): (String, String)
         switch reason {
         case .lowBattery(let percent, let floor):
-            title = "Bag Mode coupé · Batterie à \(percent) %"
-            body = "Seuil de sécurité (\(floor) %) atteint. Retour en Secteur actif et veille réactivée."
+            title = "Bag Mode Ended · Battery at \(percent)%"
+            body = "Reached the \(floor)% safety floor. Restored normal sleep on battery."
         case .thermalSerious:
-            title = "Bag Mode coupé · Température élevée"
-            body = "Chaleur soutenue détectée. Veille réactivée pour laisser le Mac refroidir."
+            title = "Bag Mode Ended · High Temperature"
+            body = "Sustained heat detected. Re-enabled sleep so your Mac can cool down."
         case .thermalCritical:
-            title = "Bag Mode coupé · Surchauffe critique"
-            body = "Protection thermique d’urgence déclenchée. Mise en veille pour protéger le Mac."
+            title = "Bag Mode Ended · Critical Temperature"
+            body = "Emergency thermal protection triggered. Sleeping now to protect your Mac."
         case .timerExpired:
-            title = "Bag Mode terminé"
-            body = "Durée écoulée. Retour automatique en mode Secteur actif."
+            title = "Bag Mode Ended"
+            body = "Timer elapsed. Returned automatically to AC Awake."
         case .pluggedIntoAC:
-            title = "Bag Mode terminé · Branché sur secteur"
-            body = "Passé automatiquement en Secteur actif (tes tâches continuent sans interruption)."
+            title = "Bag Mode Ended · Connected to Power"
+            body = "Switched smoothly to AC Awake — running tasks remain uninterrupted."
         }
 
         actions.append(.notify(title: title, body: body))
