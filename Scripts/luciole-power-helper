@@ -1,0 +1,35 @@
+#!/bin/sh
+# Hardened root-owned helper for Luciole.
+# Accepts only explicit whitelisted power transitions — never arbitrary pmset args.
+set -eu
+
+PATH="/usr/bin:/bin"
+
+case "${1:-}" in
+  sleep)
+    case "${2:-}" in
+      disable)
+        exec /usr/bin/pmset -a disablesleep 1
+        ;;
+      enable)
+        exec /usr/bin/pmset -a disablesleep 0
+        ;;
+      *)
+        exit 2
+        ;;
+    esac
+    ;;
+  battery-mode)
+    case "${2:-}" in
+      0|1|2)
+        exec /usr/bin/pmset -b powermode "$2"
+        ;;
+      *)
+        exit 2
+        ;;
+    esac
+    ;;
+  *)
+    exit 2
+    ;;
+esac
