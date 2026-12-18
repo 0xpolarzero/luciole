@@ -1,45 +1,52 @@
 # Luciole
 
-Ultra-lightweight native macOS menu bar utility for Apple Silicon MacBooks to control lid-closed sleep behavior with hardware safety guardrails.
+A tiny, native macOS menu bar app that controls whether your MacBook stays awake when you close the lid — with built-in battery and thermal safety guardrails.
 
-Zero polling timers. Zero Electron/SwiftUI overhead. Pure Swift + AppKit + IOKit (**~0.0% CPU at idle**).
+Built in pure Swift. Uses **0% CPU at idle** (no background polling, no Electron).
 
 ## Modes
 
-| Mode | Lid closed on AC | Lid closed on Battery | Power modes |
-|---|---|---|---|
-| **AC Awake** *(default)* | Stays awake (display off, Wi-Fi & background tasks uninterrupted) | Normal sleep *(forces immediate sleep if unplugged while already closed)* | Untouched (preserves High Power on AC) |
-| **Bag Mode** | Hands off seamlessly to *AC Awake* when plugged back in | Stays awake in **Low Power Mode** with active safety guardrails | Temporarily sets battery to Low Power (`powermode 1`), restores original value on exit |
-| **Always Sleep** | Normal sleep | Normal sleep | Untouched |
+| Mode | Lid closed on power | Lid closed on battery |
+|---|---|---|
+| **AC Awake** *(default)* | Stays awake (screen off, Wi-Fi & tasks keep running) | Sleeps normally |
+| **Bag Mode** | Switches back to *AC Awake* once reconnected | Stays awake in Low Power Mode, with safety cutoffs |
+| **Always Sleep** | Sleeps normally | Sleeps normally |
 
 ## Safety Guardrails
 
-- **Battery floor (default 20%, configurable 15–30%):** Automatically exits Bag Mode, restores battery power mode, re-enables sleep, and forces sleep if the lid is closed. Refuses Bag Mode activation at or below threshold.
-- **Thermal protection:** Monitors native macOS `ProcessInfo.ThermalState` with zero polling:
-  - `.serious` sustained for 30s → exits Bag Mode + forces sleep if lid closed.
-  - `.critical` → immediate (0s) cutoff + sleep.
-- **Anti-forget duration:** Choose `1 Hour`, `2 Hours`, `4 Hours`, or `No Limit` (single one-shot deadline timer, zero periodic ticks).
-- **Auto-exit on AC reconnect:** If armed on AC before leaving, waits until battery power is actually seen, then seamlessly switches back to *AC Awake* once plugged in again without interrupting running work.
-- **Unplug while closed:** Instantly re-enables sleep and invokes `pmset sleepnow` if unplugged while already closed in *AC Awake*.
-- **Optional auto-lock on lid close:** Locks the macOS session (`SACLockScreenImmediate`) whenever closing the lid without sleeping (skipped when an external display is connected; toggleable in 1 click from the menu).
-- **Crash & quit safety:** Restores normal sleep (`SleepDisabled = 0`) and original battery power mode synchronously on quit/`SIGTERM`/`SIGINT`/power-off, and recovers any persisted state on next launch.
+- **Unplugged while closed:** In *AC Awake*, unplugging the charger while the lid is already closed immediately puts the Mac to sleep so it never stays on inside a bag.
+- **Low battery cutoff:** *Bag Mode* automatically stops and sleeps if battery drops to your chosen limit (default `20%`, configurable from `15%` to `30%`).
+- **Overheat protection:** *Bag Mode* automatically stops and sleeps if the Mac gets hot for 30 seconds, or immediately on critical heat.
+- **Anti-forget timers & auto-exit:** Pick `1 Hour`, `2 Hours`, `4 Hours`, or `No Limit`. Plugging back into power exits *Bag Mode* smoothly into *AC Awake* without interrupting running work.
+- **Lock on lid close:** Optionally locks your screen whenever closing the lid without sleeping (automatically skipped when an external display is connected).
+- **Safe exit:** Quitting Luciole always restores normal macOS sleep and your previous battery power mode.
 
-## Architecture
+## Install
 
-- `Sources/LucioleCore`: Pure, deterministic Swift state machine (`GuardrailEngine`) with full unit test coverage (`Tests/LucioleCoreTests`).
-- `Sources/Luciole`: Pure AppKit menu bar executable driven exclusively by kernel/IOKit callbacks (`IOPSNotification`, `IOPMrootDomain` clamshell interest, `ProcessInfo.thermalStateDidChangeNotification`, `NSWorkspace.didWakeNotification`).
-- `Scripts/luciole-power-helper`: Root-owned (`0755`) whitelisted wrapper invoked via a strictly scoped `/etc/sudoers.d/luciole` entry — no background root daemon, no password prompts.
-
-## Build & Install
+Requires macOS 14+ (Apple Silicon) and Xcode Command Line Tools.
 
 ```bash
-make test      # Run unit tests
-make bundle    # Build release binary, generate .icns, assemble build/Luciole.app
-make install   # Install helper, scoped sudoers rule, and /Applications/Luciole.app
+git clone https://github.com/0xpolarzero/luciole.git
+cd luciole
+make install
+open -a Luciole
 ```
 
-Uninstall cleanly (and restore normal sleep):
+`make install` builds `/Applications/Luciole.app` and sets up a minimal permission rule so Luciole can toggle sleep without asking for your password every time.
+
+To uninstall and restore normal sleep:
 
 ```bash
 make uninstall
 ```
+
+## Development
+
+```bash
+make test     # Run unit tests
+make bundle   # Build build/Luciole.app without installing
+```
+
+## License
+
+MIT
